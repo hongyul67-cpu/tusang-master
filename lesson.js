@@ -39,7 +39,7 @@
       다만 그림 칸이 flex 항목이라 폭을 못 박지 않으면 SVG 가 기본 300px 로 쭈그러든다. */
 var st = document.createElement('style');
 st.textContent =
-  '#bp .bp-fig{background:#0f1a27;border-color:#2f3b4f}' +
+  '#bp .bp-fig{background:#fff;border-color:#e8ebf2}' +
   '#bp .bp-fig .lfig{flex:1 1 100%;width:100%;min-width:0;display:flex;gap:2.4vw;' +
   '  align-items:center;justify-content:center}' +
   '#bp .bp-fig .lfig>div{flex:1;min-width:0;text-align:center}' +
@@ -50,7 +50,7 @@ st.textContent =
   '@media(max-width:640px){#bp .bp-fig svg{max-height:20vh}' +
   '  #bp-in.compact .bp-fig svg{max-height:13vh}' +
   '  #bp .bp-fig .lfig{gap:8px}}' +
-  '#bp .bp-fig .lcap{color:#93a2ba;font-weight:800;margin-top:3px;' +
+  '#bp .bp-fig .lcap{color:#4b5263;font-weight:800;margin-top:3px;' +
   '  font-size:clamp(11px,1vw,17px)}';
 document.head.appendChild(st);
 
