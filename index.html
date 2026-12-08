@@ -250,6 +250,48 @@ const VIEW = {
   rectHole:  {sig:'rectHoleV', svg:`<rect class="ln ln-outline" x="34" y="44" width="52" height="32"/><circle class="ln ln-outline" cx="60" cy="60" r="9"/><line class="ln ln-center" x1="42" y1="60" x2="78" y2="60"/><line class="ln ln-center" x1="60" y1="48" x2="60" y2="72"/>`},
   rectDash:  {sig:'rectDash', svg:`<rect class="ln ln-outline" x="34" y="44" width="52" height="32"/><line class="ln ln-hidden" x1="51" y1="44" x2="51" y2="76"/><line class="ln ln-hidden" x1="69" y1="44" x2="69" y2="76"/>`},
 };
+/* 위의 것은 배우기·슬라이드용 **모양 견본**이다(문제 보기로는 안 씀 — q:false).
+   예전에는 「입체 → 투상도 찾기」 정답도 이 견본이었는데, L자 블록 평면도·우측면도에 단 경계선이 없고,
+   계단 블록 우측면도에 숨은선이 없고, 원기둥 정면도에 중심선이 없고, 크기 비율도 입체와 달랐다.
+   (2026-12-08 바로잡음) 아래는 입체마다 칸(1칸 = 12)으로 재어 그린 정확한 3면도다.
+   생김새가 같은 것은 sig 를 같게 둔다 — 같은 sig 는 서로의 오답 보기로 나오지 않는다. */
+Object.keys(VIEW).forEach(k=>{ VIEW[k].q=false; });
+/* 뷰 하나는 「칸」 단위로 적고(가로 W · 세로 H, y 는 위가 +) 120×120 가운데에 1칸 = 16 으로 그린다 */
+const VU=16;
+function vw(W,H,parts){
+  const X=x=>(60+(x-W/2)*VU).toFixed(1), Y=y=>(60+(H/2-y)*VU).toFixed(1);
+  return parts.map(p=>{
+    if(p[0]==='poly') return `<path class="ln ln-outline" d="M${p[1].map(q=>X(q[0])+' '+Y(q[1])).join(' L')} Z"/>`;
+    if(p[0]==='rect') return `<rect class="ln ln-outline" x="${X(0)}" y="${Y(H)}" width="${(W*VU).toFixed(1)}" height="${(H*VU).toFixed(1)}"/>`;
+    if(p[0]==='circle') return `<circle class="ln ln-outline" cx="${X(p[1])}" cy="${Y(p[2])}" r="${(p[3]*VU).toFixed(1)}"/>`;
+    /* ['line', x1,y1,x2,y2, 종류] — 종류: 'ln-outline'(외형선) · 'ln-hidden'(숨은선) · 'ln-center'(중심선) */
+    return `<line class="ln ${p[5]||'ln-outline'}" x1="${X(p[1])}" y1="${Y(p[2])}" x2="${X(p[3])}" y2="${Y(p[4])}"/>`;
+  }).join('');
+}
+Object.assign(VIEW, {
+  /* L자 블록 — 가로 3 · 높이 3(왼쪽 1칸만) · 안쪽 2 */
+  lb_front:{sig:'lb_front', svg:vw(3,3,[['poly',[[0,0],[0,3],[1,3],[1,1],[3,1],[3,0]]]])},
+  lb_top:  {sig:'lb_top',   svg:vw(3,2,[['rect'],['line',1,0,1,2]])},
+  lb_side: {sig:'lb_side',  svg:vw(2,3,[['rect'],['line',0,1,2,1]])},
+  /* 세운 원기둥 — 지름 3 · 높이 2.5, 중심선(가는 1점 쇄선) */
+  cy_front:{sig:'cy_front', svg:vw(3,2.5,[['rect'],['line',1.5,-0.3,1.5,2.8,'ln-center']])},
+  cy_top:  {sig:'cy_top',   svg:vw(3,3,[['circle',1.5,1.5,1.5],['line',-0.3,1.5,3.3,1.5,'ln-center'],['line',1.5,-0.3,1.5,3.3,'ln-center']])},
+  /* 삼각기둥 — 가로 3 · 높이 3 · 안쪽 2, 위에서 보면 꼭대기 모서리가 가운데 선 */
+  tr_front:{sig:'tr_front', svg:vw(3,3,[['poly',[[0,0],[3,0],[1.5,3]]]])},
+  tr_top:  {sig:'rectMid',  svg:vw(3,2,[['rect'],['line',1.5,0,1.5,2]])},
+  tr_side: {sig:'tr_side',  svg:vw(2,3,[['rect']])},
+  /* 계단 블록 — 왼쪽 높이 1 · 오른쪽 높이 2 · 가로 3 · 안쪽 2. 오른쪽에서 보면 낮은 단의 모서리는 가려져 숨은선 */
+  st_front:{sig:'st_front', svg:vw(3,2,[['poly',[[0,0],[3,0],[3,2],[1.5,2],[1.5,1],[0,1]]]])},
+  st_top:  {sig:'rectMid',  svg:vw(3,2,[['rect'],['line',1.5,0,1.5,2]])},
+  st_side: {sig:'st_side',  svg:vw(2,2,[['rect'],['line',0,1,2,1,'ln-hidden']])},
+  /* 쐐기 블록 — 가로 3 · 높이 1.7 · 안쪽 2.6 */
+  wd_front:{sig:'wd_front', svg:vw(3,1.7,[['poly',[[0,0],[3,0],[0,1.7]]]])},
+  wd_top:  {sig:'wd_top',   svg:vw(3,2.6,[['rect']])},
+  wd_side: {sig:'wd_side',  svg:vw(2.6,1.7,[['rect']])},
+  /* 구멍 뚫린 블록 — 가로 3 · 높이 2 · 안쪽 2, 위→아래 관통 구멍 지름 1.24 */
+  hb_front:{sig:'hb_front', svg:vw(3,2,[['rect'],['line',0.88,0,0.88,2,'ln-hidden'],['line',2.12,0,2.12,2,'ln-hidden'],['line',1.5,-0.3,1.5,2.3,'ln-center']])},
+  hb_top:  {sig:'hb_top',   svg:vw(3,2,[['rect'],['circle',1.5,1,0.62],['line',0.6,1,2.4,1,'ln-center'],['line',1.5,0.15,1.5,1.85,'ln-center']])},
+});
 
 /* ============ 3D 입체(등각) & 정답 뷰 ============ */
 /* 각 입체: iso(등각 그림) + 정면(front)·평면(top)·우측면(side) 뷰 키 */
@@ -257,41 +299,80 @@ const VIEW = {
    전에는 면 폴리곤을 손으로 적어 두어 면이 어긋나고, 속이 빈 서피스처럼
    보였다. 앞면 단면(프로파일)을 깊이 방향으로 밀어낸 뒤,
    바깥을 보는 면만 골라 그리고 앞면을 마지막에 덮는다.
-   프로파일은 반시계 방향, y 는 위쪽이 +. */
-function isoPrism(profile, depth, unit){
-  const K=Math.cos(Math.PI/6), Ky=0.5, s=unit||17;
-  const P=(x,y,z)=>[(x-z)*K*s, -y*s-(x+z)*Ky*s];
+   프로파일은 반시계 방향, y 는 위쪽이 +.
+
+   ▸ 보는 방향 (2026-12-08 바로잡음) — 예전 그림은 앞면이 오른쪽 아래, 옆면은 **왼쪽 면**이
+     보였다. 「우측면도 방향에서 본 투상도는?」을 묻는데 입체도에는 오른쪽 면이 없었다.
+     지금은 교과서 등각투상도처럼 **정면 = 왼쪽 아래 · 우측면 = 오른쪽 아래 · 평면 = 위**.
+     x 는 오른쪽 아래로, z(안쪽)는 오른쪽 위로 간다.
+   ▸ 바라보는 방향 화살표 — 정면(파랑, 굵게) · 평면 · 우측면(흐린 파선). 방향만 알려 준다.
+     머리는 입체 바깥 테두리 바로 밖에 둔다(등각 그림에서는 면 바로 앞 점이 면 위에 겹쳐 찍힌다). */
+const ISO_K=Math.cos(Math.PI/6), ISO_KY=0.5;
+function isoP(s){ return (x,y,z)=>[(x+z)*ISO_K*s, ((x-z)*ISO_KY-y)*s]; }
+function isoArrowPts(w,h,d){
+  const a=0.75, m=0.6, L=1.5, hy=h/2;
+  return { front:[[m,hy,-a-L],[m,hy,-a]],
+           top:  [[w/2,h+a+L,d-m],[w/2,h+a,d-m]],
+           right:[[w+a+L,hy,d-m],[w+a,hy,d-m]] };
+}
+/* 화살표 SVG. pts = {front:[[tx,ty],[hx,hy]], …} (이미 화면 좌표) */
+function isoArrowSvg(pts, fs){
+  const NAME={front:'정면',top:'평면',right:'우측면'}; let o='';
+  ['top','right','front'].forEach(k=>{ if(!pts[k]) return;
+    const main=k==='front', T=pts[k][0], H=pts[k][1];
+    const col=main?'#4a7dff':'#9aa6bd', ang=Math.atan2(H[1]-T[1],H[0]-T[0]), hl=main?fs*0.62:fs*0.5;
+    const bx=H[0]-Math.cos(ang)*hl*0.6, by=H[1]-Math.sin(ang)*hl*0.6;
+    o+='<line x1="'+T[0].toFixed(1)+'" y1="'+T[1].toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+
+       '" stroke="'+col+'" stroke-width="'+(main?fs*0.17:fs*0.11).toFixed(2)+'" stroke-linecap="round"'+(main?'':' stroke-dasharray="'+(fs*0.3).toFixed(1)+' '+(fs*0.22).toFixed(1)+'"')+'/>';
+    const p1=[H[0]-hl*Math.cos(ang-0.45),H[1]-hl*Math.sin(ang-0.45)], p2=[H[0]-hl*Math.cos(ang+0.45),H[1]-hl*Math.sin(ang+0.45)];
+    o+='<path d="M'+H[0].toFixed(1)+' '+H[1].toFixed(1)+' L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' L'+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' z" fill="'+col+'"/>';
+    const lx=T[0]-Math.cos(ang)*fs*0.4, ly=T[1]-Math.sin(ang)*fs*0.4;
+    const anc = k==='front' ? 'end' : k==='top' ? 'middle' : 'start';
+    const dy  = k==='top' ? -fs*0.2 : fs*0.75;
+    o+='<text x="'+lx.toFixed(1)+'" y="'+(ly+dy).toFixed(1)+'" text-anchor="'+anc+'" font-size="'+fs+'" font-weight="'+(main?800:700)+
+       '" fill="'+(main?'#2f5fe0':'#7f8aa3')+'" font-family="Malgun Gothic,sans-serif">'+NAME[k]+'</text>';
+  });
+  return o;
+}
+function isoPrism(profile, depth, unit, opt){
+  opt=opt||{};
+  const s=unit||17, P=isoP(s);
+  const w=Math.max.apply(null,profile.map(q=>q[0])), h=Math.max.apply(null,profile.map(q=>q[1]));
+  const AR = opt.arrows===false ? null : isoArrowPts(w,h,depth);
   const corners=[];
   profile.forEach(q=>{ corners.push(P(q[0],q[1],0), P(q[0],q[1],depth)); });
+  if(AR) Object.keys(AR).forEach(k=>corners.push(P.apply(null,AR[k][0])));
+  const fs=Math.max(9, s*0.62);                                   // 글자 크기(그림 단위)
   const xs=corners.map(c=>c[0]), ys=corners.map(c=>c[1]);
-  const pad=7, ox=pad-Math.min.apply(null,xs), oy=pad-Math.min.apply(null,ys);
-  const W=Math.max.apply(null,xs)-Math.min.apply(null,xs)+pad*2;
-  const H=Math.max.apply(null,ys)-Math.min.apply(null,ys)+pad*2;
-  const Q=(x,y,z)=>{const c=P(x,y,z); return (c[0]+ox).toFixed(1)+' '+(c[1]+oy).toFixed(1);};
+  const padX=AR?fs*3.8:7, padY=AR?fs*1.9:7;                    // 이름표(평면 · 우측면) 자리
+  const ox=padX-Math.min.apply(null,xs), oy=padY-Math.min.apply(null,ys);
+  const W=Math.max.apply(null,xs)-Math.min.apply(null,xs)+padX*2;
+  const H=Math.max.apply(null,ys)-Math.min.apply(null,ys)+padY*2;
+  const QQ=(x,y,z)=>{const c=P(x,y,z); return [c[0]+ox, c[1]+oy];};
+  const Q=(x,y,z)=>{const c=QQ(x,y,z); return c[0].toFixed(1)+' '+c[1].toFixed(1);};
   const poly=(pts,cls)=>'<path class="'+cls+'" d="M'+pts.join(' L')+' z"/>';
   let out='<path class="face-s" style="stroke:none" d="M'+profile.map(q=>Q(q[0],q[1],depth)).join(' L')+' z"/>';   // 뒷면은 배경 막이 (선 없이)
   const n=profile.length, side=[];
   for(let i=0;i<n;i++){
     const a=profile[i], b=profile[(i+1)%n];
     const nx=b[1]-a[1], ny=-(b[0]-a[0]);     // 바깥쪽 법선 (반시계 감김)
-    if(nx>=0 && ny<=0) continue;             // 멀어지는 쪽 면은 가려진다
+    if(nx+ny<=1e-9) continue;                // 보는 쪽(+x·+y)을 향하지 않는 면은 가려진다
     side.push({a,b, cls:(ny>0?'face-t':'face-s'),
-               far:(a[0]+b[0])/2 + (a[1]+b[1])/2*0.001});   // x 가 클수록 멀다
+               near:(a[0]+b[0])/2 + (a[1]+b[1])/2});   // x·y 가 클수록 가깝다
   }
-  side.sort((p,q)=>q.far-p.far);             // 먼 것부터 그려야 겹침이 자연스럽다
+  side.sort((p,q)=>p.near-q.near);           // 먼 것부터 그려야 겹침이 자연스럽다
   side.forEach(f=>{ out += poly([Q(f.a[0],f.a[1],0),Q(f.b[0],f.b[1],0),
                                  Q(f.b[0],f.b[1],depth),Q(f.a[0],f.a[1],depth)], f.cls); });
   out += poly(profile.map(q=>Q(q[0],q[1],0)), 'face-f');   // 앞면이 가장 가까우니 마지막에
-  return {svg:out, vb:'0 0 '+W.toFixed(0)+' '+H.toFixed(0)};
+  const arrows = AR ? isoArrowSvg({front:[QQ.apply(null,AR.front[0]),QQ.apply(null,AR.front[1])],
+                                   top:[QQ.apply(null,AR.top[0]),QQ.apply(null,AR.top[1])],
+                                   right:[QQ.apply(null,AR.right[0]),QQ.apply(null,AR.right[1])]}, fs) : '';
+  return {svg:out, arrows, vb:'0 0 '+W.toFixed(0)+' '+H.toFixed(0), ox, oy, s};
 }
 /* 윗면(수평면)에 뚫린 둥근 구멍. 반지름 r 의 원은 등각 투영에서
-   rx = r·√2·cos30, ry = r·√2·0.5 인 타원으로 나타난다. */
-function isoTopHole(profile, depth, cx, cz, topY, r, unit){
-  const K=Math.cos(Math.PI/6), Ky=0.5, s=unit||17;
-  const P=(x,y,z)=>[(x-z)*K*s, -y*s-(x+z)*Ky*s];
-  const corners=[]; profile.forEach(q=>{ corners.push(P(q[0],q[1],0), P(q[0],q[1],depth)); });
-  const xs=corners.map(c=>c[0]), ys=corners.map(c=>c[1]);
-  const pad=7, ox=pad-Math.min.apply(null,xs), oy=pad-Math.min.apply(null,ys);
+   rx = r·√2·cos30, ry = r·√2·0.5 인 타원으로 나타난다. (base = 같은 입체의 isoPrism 결과) */
+function isoTopHole(base, cx, cz, topY, r){
+  const K=ISO_K, Ky=ISO_KY, s=base.s, P=isoP(s), ox=base.ox, oy=base.oy;
   const c=P(cx,topY,cz);
   const R2=Math.SQRT2*r*s;
   return '<ellipse class="ln ln-outline" fill="var(--bg-deep)" cx="'+(c[0]+ox).toFixed(1)+
@@ -301,34 +382,34 @@ function isoSvg(profile, depth, unit){
   const r=isoPrism(profile, depth, unit);
   return '<svg viewBox="'+r.vb+'" xmlns="http://www.w3.org/2000/svg">'+r.svg+'</svg>';
 }
-const SOLIDS = [
-  { key:'Lblock', name:'L자 블록',
-    iso: isoPrism([[0,0],[3,0],[3,1],[1,1],[1,3],[0,3]], 2).svg,
-    isoVB: isoPrism([[0,0],[3,0],[3,1],[1,1],[1,3],[0,3]], 2).vb,
-    front:'Lshape', top:'rect', side:'rect' },
-  { key:'cyl', name:'원기둥(세움)', iso:
+/* 입체 하나 = 등각 그림(iso: 화살표 포함 · isoPlain: 화살표 없음) + 세 방향 뷰 키.
+   뷰 키는 VIEW 의 「입체마다 따로 그린 정확한 3면도」(아래 VIEW 의 lb_·cy_·tr_·st_·wd_·hb_)다. */
+function prismSolid(key, name, profile, depth, views, extra){
+  const r=isoPrism(profile, depth), p=isoPrism(profile, depth, 17, {arrows:false});
+  const add = extra ? extra(r) : '', addP = extra ? extra(p) : '';
+  return Object.assign({ key, name, iso:r.svg+add+r.arrows, isoVB:r.vb, isoPlain:p.svg+addP, isoPlainVB:p.vb }, views);
+}
+/* 세운 원기둥은 손으로 그린 그림 — 화살표만 같은 규칙(정면은 왼쪽 아래에서 오른쪽 위로)으로 얹는다 */
+const CYL_ISO =
     `<ellipse class="face-t" cx="60" cy="42" rx="26" ry="11"/>
      <path class="face-f" d="M34 42 v34 a26 11 0 0 0 52 0 v-34" />
      <path class="ln ln-outline" d="M34 42 v34 a26 11 0 0 0 52 0 v-34"/>
-     <ellipse class="ln ln-outline" cx="60" cy="42" rx="26" ry="11" fill="none"/>`,
-    front:'rect', top:'circle', side:'rect' },
-  { key:'triPrism', name:'삼각기둥',
-    iso: isoPrism([[0,0],[3,0],[1.5,3]], 2).svg,
-    isoVB: isoPrism([[0,0],[3,0],[1.5,3]], 2).vb,
-    front:'triangle', top:'rect', side:'rect' },
-  { key:'step', name:'계단 블록',
-    iso: isoPrism([[0,0],[3,0],[3,2],[1.5,2],[1.5,1],[0,1]], 2).svg,
-    isoVB: isoPrism([[0,0],[3,0],[3,2],[1.5,2],[1.5,1],[0,1]], 2).vb,
-    front:'steps', top:'rect', side:'rect' },
-  { key:'wedge', name:'쐐기(경사) 블록',
-    iso: isoPrism([[0,0],[3,0],[0,1.7]], 2.6).svg,
-    isoVB: isoPrism([[0,0],[3,0],[0,1.7]], 2.6).vb,
-    front:'triRight', top:'rect', side:'rect' },
-  { key:'holeblk', name:'구멍 뚫린 블록(위→아래)',
-    iso: isoPrism([[0,0],[3,0],[3,2],[0,2]], 2).svg
-         + isoTopHole([[0,0],[3,0],[3,2],[0,2]], 2, 1.5, 1, 2, 0.62),
-    isoVB: isoPrism([[0,0],[3,0],[3,2],[0,2]], 2).vb,
-    front:'rectDash', top:'rectHole', side:'rectDash' },
+     <ellipse class="ln ln-outline" cx="60" cy="42" rx="26" ry="11" fill="none"/>`;
+const CYL_ARROWS = isoArrowSvg({ front:[[9,83],[31,70]], top:[[60,4],[60,25]], right:[[111,83],[89,70]] }, 10.5);
+const SOLIDS = [
+  prismSolid('Lblock', 'L자 블록', [[0,0],[3,0],[3,1],[1,1],[1,3],[0,3]], 2,
+    { front:'lb_front', top:'lb_top', side:'lb_side' }),
+  { key:'cyl', name:'원기둥(세움)', iso: CYL_ISO + CYL_ARROWS, isoVB:'-30 -16 182 126', isoPlain: CYL_ISO,
+    front:'cy_front', top:'cy_top', side:'cy_front' },
+  prismSolid('triPrism', '삼각기둥', [[0,0],[3,0],[1.5,3]], 2,
+    { front:'tr_front', top:'tr_top', side:'tr_side' }),
+  prismSolid('step', '계단 블록', [[0,0],[3,0],[3,2],[1.5,2],[1.5,1],[0,1]], 2,
+    { front:'st_front', top:'st_top', side:'st_side' }),
+  prismSolid('wedge', '쐐기(경사) 블록', [[0,0],[3,0],[0,1.7]], 2.6,
+    { front:'wd_front', top:'wd_top', side:'wd_side' }),
+  prismSolid('holeblk', '구멍 뚫린 블록(위→아래)', [[0,0],[3,0],[3,2],[0,2]], 2,
+    { front:'hb_front', top:'hb_top', side:'hb_front' },
+    r => isoTopHole(r, 1.5, 1, 2, 0.62)),
 ];
 const SOLID_MAP = Object.fromEntries(SOLIDS.map(s=>[s.key,s]));
 const VIEWNAME = {front:'정면도(앞)', top:'평면도(위)', side:'우측면도(오른쪽)'};
@@ -606,8 +687,10 @@ function buildM3(){
   const askable=[]; SOLIDS.forEach(s=>{ ['front','top','side'].forEach(v=> askable.push([s,v])); });
   shuffle(askable).slice(0,8).forEach(([s,v])=>{
     const correctSig = VIEW[s[v]].sig;
-    const pool = Object.keys(VIEW).filter(k=>VIEW[k].sig!==correctSig);
-    const distract = shuffle(pool).slice(0,3).map(k=>({svg:svgWrap(VIEW[k].svg), ok:false}));
+    const used = new Set([correctSig]);                     // 생김새(sig)가 겹치는 보기는 한 번만
+    const pool = shuffle(Object.keys(VIEW).filter(k=>VIEW[k].q!==false)).filter(k=>{
+      if(used.has(VIEW[k].sig)) return false; used.add(VIEW[k].sig); return true; });
+    const distract = pool.slice(0,3).map(k=>({svg:svgWrap(VIEW[k].svg), ok:false}));
     const choices = shuffle([{svg:svgWrap(VIEW[s[v]].svg), ok:true}, ...distract]);
     qs.push({ prompt:`아래 입체(<b>${s.name}</b>)를 <b>${VIEWNAME[v]}</b> 방향에서 본 투상도는?`, stage:svgWrap(s.iso, s.isoVB), choices, ex:`${s.name}의 ${VIEWNAME[v]}는 그림과 같아요. 방향마다 보이는 모양이 달라져요.` });
   });
